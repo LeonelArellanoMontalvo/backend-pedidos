@@ -33,6 +33,7 @@ app.post('/auth/login', async (req, res) => {
   }
 });
 
+
 // 2. ENDPOINT: RECIBIR PEDIDOS
 app.post('/orders', async (req, res) => {
   const authHeader = req.headers['authorization'];
@@ -55,6 +56,21 @@ app.post('/orders', async (req, res) => {
       res.status(500).json({ error: "Error al guardar en servidor" });
     }
   });
+});
+
+// 3. ENDPOINT: REGISTRO DE USUARIOS
+app.post('/auth/register', async (req, res) => {
+  const { usuario, contrasena } = req.body;
+  try {
+    // Verificar si el usuario ya existe
+    const existe = await pool.query('SELECT * FROM users WHERE username = $1', [usuario]);
+    if (existe.rows.length > 0) return res.status(400).json({ error: "El usuario ya existe" });
+
+    await pool.query('INSERT INTO users (username, password) VALUES ($1, $2)', [usuario, contrasena]);
+    res.status(201).json({ message: "Usuario creado con éxito" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 const PORT = process.env.PORT || 3000;
